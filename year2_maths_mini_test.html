@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year 2 Maths Adventure — Mini Test</title>
+<style>
+:root{--ink:#24304a;--purple:#7254d8;--pink:#ff6fae;--yellow:#ffd45c;--blue:#59c7f5;--green:#5acb9a}
+*{box-sizing:border-box}body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff1f7,#eaf8ff 48%,#f1ffed);min-height:100vh}
+header{padding:28px 18px 34px;text-align:center;color:#fff;background:linear-gradient(115deg,#7355dc,#a45bd4 52%,#f06da7);border-radius:0 0 34px 34px;position:relative;overflow:hidden}
+header:before,header:after{content:"✦";position:absolute;font-size:65px;color:#ffffff38}header:before{left:7%;top:8px}header:after{right:8%;bottom:-8px}
+.kicker{font-weight:800;letter-spacing:2px;font-size:12px;text-transform:uppercase;opacity:.9}
+h1{font-size:clamp(27px,5vw,43px);margin:8px 0}.subtitle{font-size:16px;margin:0}
+.wrap{max-width:980px;margin:22px auto;padding:0 16px 50px}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}
+.pill{background:#fff;border:2px solid #eee8ff;border-radius:16px;padding:12px;text-align:center;font-weight:800;box-shadow:0 5px 14px #4b3b7810}
+.pill span{display:block;font-size:12px;color:#7b7890;font-weight:700;margin-bottom:3px}
+.student{background:#fff;border-radius:18px;padding:16px;margin-bottom:18px;box-shadow:0 7px 20px #4b3b7810}
+label{font-weight:800;display:block;margin-bottom:7px}input[type=text]{width:100%;padding:13px;border:2px solid #ded8f5;border-radius:12px;font-size:16px;outline:none}input:focus{border-color:var(--purple)}
+.section{display:flex;align-items:center;gap:10px;margin:26px 0 14px;font-size:21px;font-weight:900}.section .emoji{font-size:25px;background:#fff;border-radius:12px;padding:8px}
+.question{background:#fff;border-radius:18px;padding:17px;margin:12px 0;border:2px solid #eeeafa;box-shadow:0 5px 15px #4b3b780c}
+.qtop{display:flex;gap:10px;align-items:flex-start}.num{flex:0 0 34px;height:34px;border-radius:11px;background:#eee8ff;color:#6547c8;display:grid;place-items:center;font-weight:900}
+.qtext{font-size:16px;font-weight:800;line-height:1.45;padding-top:5px}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 0 44px}
+.option{display:flex;gap:9px;align-items:center;padding:11px;border:2px solid #e8e8f1;border-radius:12px;cursor:pointer;font-weight:700;transition:.15s;background:#fcfcff}
+.option:hover{border-color:#b8a7f4;background:#f7f3ff}.option:has(input:checked){border-color:var(--purple);background:#f0ebff;color:#5136b4}
+.option input{accent-color:var(--purple);width:17px;height:17px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:28px 0}
+button{border:0;border-radius:14px;padding:14px 23px;font-size:16px;font-weight:900;cursor:pointer}
+.submit{background:linear-gradient(110deg,#7053d8,#a15cda);color:white;box-shadow:0 7px 15px #7655d844}.reset{background:#fff;color:#6547c8;border:2px solid #ded8f5}
+#result{display:none;background:#fff;border:3px solid #ffd45c;border-radius:22px;padding:22px;text-align:center;box-shadow:0 8px 24px #4b3b7815;margin-top:20px}
+#score{font-size:42px;font-weight:1000;color:#694bd0;margin:6px}
+.feedback{font-weight:800;font-size:18px}.review{margin-top:15px;text-align:left;line-height:1.7}
+.correct{color:#16875b}.wrong{color:#d34e73}
+footer{text-align:center;color:#77718f;font-size:12px;padding:18px}
+@media(max-width:600px){.info{grid-template-columns:1fr 1fr}.options{grid-template-columns:1fr;margin-left:0}.qtext{font-size:15px}.question{padding:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">🌈 Learn • Think • Shine 🌈</div>
+  <h1>Year 2 Maths Adventure</h1>
+  <p class="subtitle">Mini Test · Place Value 1 · Addition 2 · Subtraction 2</p>
+</header>
+<main class="wrap">
+  <div class="info">
+    <div class="pill"><span>QUESTIONS</span>30</div>
+    <div class="pill"><span>TOTAL MARKS</span>30</div>
+    <div class="pill"><span>TIME GUIDE</span>40 minutes</div>
+  </div>
+  <div class="student">
+    <label for="studentName">🌟 My name</label>
+    <input id="studentName" type="text" placeholder="Type your name here">
+  </div>
+  <div class="section"><span class="emoji">🔟</span> Section A: Place Value <small style="font-size:13px;color:#817b9b">(Questions 1–10)</small></div>
+  <div id="placevalue"></div>
+  <div class="section"><span class="emoji">➕</span> Section B: Addition <small style="font-size:13px;color:#817b9b">(Questions 11–20)</small></div>
+  <div id="addition"></div>
+  <div class="section"><span class="emoji">➖</span> Section C: Subtraction <small style="font-size:13px;color:#817b9b">(Questions 21–30)</small></div>
+  <div id="subtraction"></div>
+  <div class="actions">
+    <button class="submit" onclick="markTest()">🎉 Submit my answers</button>
+    <button class="reset" onclick="resetTest()">↻ Try again</button>
+  </div>
+  <div id="result" aria-live="polite">
+    <div style="font-size:35px">🏆</div>
+    <div class="feedback" id="feedback"></div>
+    <div id="score"></div>
+    <div id="remark"></div>
+    <div class="review" id="review"></div>
+  </div>
+</main>
+<footer>Keep trying, keep learning, and let your bright ideas shine! ✨</footer>
+<script>
+const questions = [
+["What is the value of the digit 4 in 47?",["4 ones","4 tens","7 tens","40 ones"],1],
+["Which number has 6 tens and 3 ones?",["36"," sixty-three (63)"," sixty-six (66)","603"],1],
+["Which is the correct way to partition 58?",["50 + 8","5 + 8","50 + 80","40 + 8"],0],
+["How many ones make 1 ten?",["2","5","10","20"],2],
+["There are 3 tens and 14 ones. Exchange 10 ones for 1 ten. How many tens and ones are there now?",["3 tens and 14 ones","4 tens and 4 ones","4 tens and 14 ones","2 tens and 4 ones"],1],
+["Which number is greater?",["46","64","Both are equal","Neither"],1],
+["Which number is less than 52?",["57","62","49","72"],2],
+["Round 34 to the nearest 10.",["20","30","40","50"],1],
+["Round 67 to the nearest 10.",["50","60","70","80"],2],
+["A number has 8 tens and 2 ones. What is the number?",["28","80","82","88"],2],
+["What is 34 + 25?",["49","59","69","58"],1],
+["Find the sum of 46 and 32.",["68","78","88","76"],1],
+["Which number sentence shows 23 + 14 using partitioning?",["20 + 10 + 3 + 4","20 + 10 + 3 − 4","20 + 4 + 3","30 + 3 + 4"],0],
+["Calculate 38 + 27.",["55","65","64","75"],1],
+["What is the missing number? 45 + □ = 72",["17","27","37","28"],1],
+["Use column addition to find 47 + 36.",["73","83","82","93"],1],
+["Which addition needs renaming?",["21 + 13","32 + 25","28 + 16","41 + 12"],2],
+["A class has 24 red counters and 19 blue counters. How many counters are there altogether?",["33","42","43","44"],2],
+["There are 36 boys and 28 girls in Year 2. How many pupils are there altogether?",["54","64","63","74"],1],
+["A box has 38 pencils. Another box has 27 pencils. How many pencils are there altogether?",["55","65","64","75"],1],
+["Calculate 68 − 24.",["42","44","46","54"],1],
+["What is 75 − 32?",["43","53","42","47"],0],
+["Find the missing number: 56 − □ = 31",["15","25","35","24"],1],
+["Which subtraction needs renaming?",["65 − 23","78 − 34","52 − 28","49 − 16"],2],
+["Calculate 63 − 27.",["36","46","34","35"],0],
+["Use column subtraction to solve 72 − 38.",["34","44","36","54"],0],
+["A basket contains 85 mangoes. If 32 are sold, how many are left?",["43","53","63","52"],1],
+["There are 64 pupils in a hall. If 28 leave, how many remain?",["46","36","34","42"],1],
+["Which mental method can help you solve 90 − 40?",["Add 90 and 40.","Take away 4 ones.","Take away 4 tens.","Add 4 tens."],2],
+["A shop had 100 exercise books. It sold 38 on Monday and 27 on Tuesday. How many were left?",["45","35","55","65"],1]
+];
+const letters=["A","B","C","D"];
+function render(start,end,target){
+ const el=document.getElementById(target);
+ for(let i=start;i<end;i++){
+  const q=questions[i], card=document.createElement("div");card.className="question";card.id="q"+i;
+  card.innerHTML=`<div class="qtop"><div class="num">${i+1}</div><div class="qtext">${q[0]}</div></div><div class="options">${q[1].map((v,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"><span><b>${letters[j]}.</b> ${v}</span></label>`).join("")}</div>`;
+  el.appendChild(card);
+ }
+}
+render(0,10,"placevalue");render(10,20,"addition");render(20,30,"subtraction");
+function markTest(){
+ let score=0,answered=0,details=[];
+ questions.forEach((q,i)=>{
+  const chosen=document.querySelector(`input[name="q${i}"]:checked`);
+  const card=document.getElementById("q"+i);
+  card.style.borderColor="#eeeafa";
+  if(chosen){answered++;if(Number(chosen.value)===q[2]){score++;card.style.borderColor="#5acb9a"}else{card.style.borderColor="#ff8eaa"}}
+  details.push(`<div class="${chosen&&Number(chosen.value)===q[2]?'correct':'wrong'}">${i+1}. ${chosen&&Number(chosen.value)===q[2]?'✓ Correct':`✗ Correct answer: ${letters[q[2]]}. ${q[1][q[2]]}`}</div>`);
+ });
+ const name=document.getElementById("studentName").value.trim();
+ document.getElementById("feedback").textContent=name?`Well done, ${name}! Here is your result.`:"Here is your result!";
+ document.getElementById("score").textContent=`${score} / 30`;
+ document.getElementById("remark").textContent=score>=25?"🌟 Excellent work!":score>=18?"👏 Good effort! Keep practising.":score>=10?"🙂 Keep practising. You are learning!":"💪 Keep trying. You can do it!";
+ document.getElementById("review").innerHTML=`You answered ${answered} out of 30 questions.<h3>Answer review</h3>${details.join("")}`;
+ const result=document.getElementById("result");result.style.display="block";result.scrollIntoView({behavior:"smooth"});
+}
+function resetTest(){document.querySelectorAll('input[type="radio"]').forEach(x=>x.checked=false);document.querySelectorAll(".question").forEach(x=>x.style.borderColor="#eeeafa");document.getElementById("result").style.display="none";window.scrollTo({top:0,behavior:"smooth"});}
+</script>
+</body>
+</html>
