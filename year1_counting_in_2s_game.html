@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year 1 Counting in 2s Challenge</title>
+<style>
+:root{--purple:#7138d8;--pink:#ec4899;--ink:#26304a}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(135deg,#dff7ff,#ffe3f2 50%,#fff2c9);min-height:100vh}
+.game{max-width:1000px;margin:auto}
+.hero{padding:25px 15px;border-radius:24px;text-align:center;color:white;background:linear-gradient(110deg,#7438db,#ec4899,#ff8b36);box-shadow:0 8px 0 #7138d822}
+.hero .emoji{font-size:42px}.hero h1{font-size:clamp(27px,5vw,44px);margin:4px 0}.hero p{margin:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{padding:12px;border-radius:17px;text-align:center;font-weight:800}
+.stat:nth-child(1){background:#ffedb5}.stat:nth-child(2){background:#cceeff}.stat:nth-child(3){background:#ffd9ed}
+.stat small{display:block;font-size:12px}.stat strong{font-size:26px}
+.progressbox,.instructions,.mission{padding:15px;border-radius:17px;margin:14px 0}
+.progressbox{background:#eee5ff}.progressline{height:13px;border-radius:20px;background:white;overflow:hidden;margin:8px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#ec4899);transition:width .3s}
+.instructions{background:#fff9df;border:1px solid #f5df9b}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.heading h2{font-size:21px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tile{aspect-ratio:1;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(16px,3vw,24px);box-shadow:0 3px 0 #00000012;overflow:hidden}
+.tile input{width:100%;height:100%;min-width:0;border:3px dashed #f2a900;border-radius:13px;text-align:center;font:inherit;color:#7138d8;background:#fff;outline:none}
+.tile input:focus{border-color:#7138d8;background:#faf5ff}
+.tile.correct{background:#bbf7d0!important;outline:2px solid #16a34a}
+.tile.wrong{background:#fee2e2!important;outline:2px solid #ef4444}
+.feedback{text-align:center;font-size:19px;font-weight:900;min-height:32px;margin:14px 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+button{border:0;border-radius:14px;padding:13px 18px;font-weight:900;font-size:15px;cursor:pointer;flex:1;min-width:130px}
+button:active{transform:translateY(2px)}
+.check{background:#7138d8;color:white}.hint{background:#ffe29b;color:#704400}.reset{background:#ffcce5;color:#8d1855}
+.mission{text-align:center;background:linear-gradient(110deg,#d8f2ff,#ffe1f1)}
+.mission h3{margin:0 0 5px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:9px}}
+@media(max-width:380px){body{padding:10px}.grid{gap:5px}.tile{border-radius:9px}.tile input{border-radius:9px}}
+</style>
+</head>
+<body>
+<main class="game">
+ <header class="hero"><div class="emoji">🚀 🌟 🎈</div><h1>COUNTING IN 2s!</h1><strong>YEAR 1 NUMBER ADVENTURE</strong><p>Can you count from 2 all the way to 100?</p></header>
+ <section class="stats">
+  <div class="stat"><small>⭐ SCORE</small><strong id="score">0</strong></div>
+  <div class="stat"><small>⏱️ TIME</small><strong id="time">0s</strong></div>
+  <div class="stat"><small>🎯 CORRECT</small><strong id="filled">0/0</strong></div>
+ </section>
+ <section class="progressbox"><div style="display:flex;justify-content:space-between;font-weight:900"><span>🌈 Challenge level</span><span id="level">Level 1</span></div><div class="progressline"><div class="bar" id="bar"></div></div><small>Every 10 seconds, 4 more numbers disappear. Keep going!</small></section>
+ <div class="heading"><h2>🧩 Fill in the missing numbers</h2><strong>Count by 2s!</strong></div>
+ <section class="instructions">Start at <b>2</b>. Each number gets <b>2 bigger</b>. Type the missing numbers into the empty boxes.</section>
+ <section class="grid" id="grid" aria-label="Counting in twos number checkerboard"></section>
+ <div class="feedback" id="feedback" aria-live="polite">🌟 You can do it!</div>
+ <div class="actions"><button class="check" id="check">✅ CHECK ANSWERS</button><button class="hint" id="hint">💡 HINT</button><button class="reset" id="reset">🔄 RESTART</button></div>
+ <section class="mission"><h3>🏆 YOUR MISSION</h3><p>Fill all the empty boxes correctly and become a Counting Champion!</p><strong id="result"></strong></section>
+</main>
+<script>
+(() => {
+ const numbers=Array.from({length:50},(_,i)=>(i+1)*2);
+ const palette=['#dbeafe','#fce7f3','#fef3c7','#dcfce7','#ede9fe','#ffedd5'];
+ const $=id=>document.getElementById(id);
+ let hidden=new Set(),seconds=0,level=1,score=0,finished=false,timer=null,nextExpansionAt=10;
+ const batchSize=4;
+ function allCurrentAnswersCorrect(){
+  const inputs=[...$('grid').querySelectorAll('input')];
+  return inputs.length>0 && inputs.every(input=>input.value.trim()===String(numbers[Number(input.dataset.index)]));
+ }
+ function updateFilledCount(){
+  const inputs=[...$('grid').querySelectorAll('input')];
+  const correct=inputs.filter(input=>input.value.trim()===String(numbers[Number(input.dataset.index)])).length;
+  $('filled').textContent=correct+'/'+inputs.length;
+  return correct;
+ }
+ function render(){
+  const grid=$('grid');grid.innerHTML='';
+  numbers.forEach((number,index)=>{
+   const tile=document.createElement('div');tile.className='tile';tile.style.background=palette[index%palette.length];
+   if(hidden.has(index)){
+    const input=document.createElement('input');input.type='number';input.inputMode='numeric';input.autocomplete='off';input.setAttribute('aria-label','Missing number '+number);input.placeholder='?';input.dataset.index=index;
+    input.addEventListener('input',()=>{updateFilledCount();maybeExpand();});
+    tile.appendChild(input);
+   }else tile.textContent=number;
+   grid.appendChild(tile);
+  });
+  updateFilledCount();
+ }
+ function addMissing(){
+  const available=numbers.map((_,i)=>i).filter(i=>!hidden.has(i));
+  const count=Math.min(batchSize,available.length);
+  for(let j=0;j<count;j++){
+   const pick=Math.floor(Math.random()*available.length);
+   hidden.add(available.splice(pick,1)[0]);
+  }
+  level++;$('level').textContent='Level '+level;
+  render();
+  $('feedback').textContent='🚀 Level '+level+'! You have 4 new numbers to find!';
+ }
+ function maybeExpand(){
+  if(finished || seconds<nextExpansionAt || !allCurrentAnswersCorrect())return;
+  if(hidden.size>=numbers.length)return;
+  addMissing();
+  nextExpansionAt+=10;
+ }
+ function tick(){
+  if(finished)return;
+  seconds++;$('time').textContent=seconds+'s';$('bar').style.width=Math.min(100,seconds/120*100)+'%';
+  maybeExpand();
+ }
+ function check(){
+  const inputs=[...$('grid').querySelectorAll('input')];let correct=0;
+  inputs.forEach(input=>{
+   const answer=numbers[Number(input.dataset.index)],ok=input.value.trim()===String(answer);
+   const tile=input.parentElement;tile.classList.toggle('correct',ok);tile.classList.toggle('wrong',!ok);
+   if(ok){correct++;input.disabled=true;}
+  });
+  score=correct;$('score').textContent=score;$('filled').textContent=correct+'/'+inputs.length;
+  if(correct===inputs.length&&inputs.length){
+   $('feedback').textContent='🎉 Brilliant! You completed this set. Keep going!';
+   maybeExpand();
+   if(hidden.size===numbers.length){finished=true;clearInterval(timer);$('result').textContent='🏆 YOU ARE A COUNTING CHAMPION! 🏆';}
+  }else $('feedback').textContent=correct+' correct so far! 🌟 Try the red boxes again.';
+ }
+ function restart(){
+  clearInterval(timer);hidden=new Set();seconds=0;level=0;score=0;finished=false;nextExpansionAt=10;
+  $('score').textContent='0';$('time').textContent='0s';$('result').textContent='';$('feedback').textContent='🌟 You can do it!';$('bar').style.width='0%';
+  // Start with the first five missing numbers. Further batches wait until this set is completed.
+  const firstPicks=numbers.map((_,i)=>i);
+  for(let j=0;j<5;j++){const pick=Math.floor(Math.random()*firstPicks.length);hidden.add(firstPicks.splice(pick,1)[0]);}
+  level=1;$('level').textContent='Level 1';render();timer=setInterval(tick,1000);
+ }
+ $('check').addEventListener('click',check);
+ $('hint').addEventListener('click',()=>{
+  const inputs=[...$('grid').querySelectorAll('input:not(:disabled)')];
+  if(!inputs.length){$('feedback').textContent='All done! 🎉';return;}
+  const input=inputs[Math.floor(Math.random()*inputs.length)],answer=numbers[Number(input.dataset.index)];
+  $('feedback').textContent='💡 Hint: the number before it is '+(answer-2)+'. Add 2!';
+  input.focus();
+ });
+ $('reset').addEventListener('click',restart);
+ restart();
+})();
+</script>
+</body>
+</html>
